@@ -1,0 +1,3 @@
+# Fictional examples only
+reviewer read_report signed_in
+publisher publish_report signed_in reviewed

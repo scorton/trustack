@@ -1,5 +1,30 @@
-# TrustStack
+# Integrating Trustack
 
-Run `./trust.sh` to check that the three Markdown files exist and contain data. This check does not validate trust decisions.
+A trusted application authenticates the actor, selects the action and collects evidence for the current resource. It invokes Trustack with a policy under its control and enforces the result itself.
 
-See [Trust](trust.md) and [Agent guidance](agents.md).
+## Example shell integration
+
+This example assumes the application has already verified the publisher session. It supplies the review result for the current report revision through a trusted variable.
+
+```sh
+set -- publisher publish_report signed_in
+if [ "${review_verified:-no}" = yes ]; then
+    set -- "$@" reviewed
+fi
+
+if ./trust.sh -p examples/demo.policy check "$@"; then
+    echo 'Ready to publish'
+else
+    status=$?
+    echo 'Publication stopped' >&2
+    exit "$status"
+fi
+```
+
+For deployment, use fixed paths for the script and policy, restrict writes to trusted maintainers and run with a trusted environment. Never let a requester choose the policy, supply raw evidence labels or control the review variable. Keep the checked revision unchanged through publication.
+
+## Evaluation
+
+Each invocation reads the policy locally. The evaluator checks the syntax and uniqueness of every rule before returning a decision. For an exact actor and action match, it lists missing facts in policy order. A successful decision applies only to that invocation.
+
+The CLI stores no session, decision log or credentials. If you need an audit trail, record the decision, policy version and resource revision in the calling application. Limit access to diagnostic output because it can reveal required evidence.
