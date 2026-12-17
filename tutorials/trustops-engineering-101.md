@@ -17,7 +17,7 @@ cd trustack
 # OK rules=0
 ```
 
-The default `trust.policy` grants no permissions. The repository is private; GitHub access is required.
+The default `trust.policy` grants no permissions. Use a local checkout; no API key or package installation is required.
 
 ## 2. Read your first rule (5 min)
 
@@ -104,5 +104,5 @@ Trustack is a local decision engine, not a risk scorer, authentication provider,
 - [Trustack repository](https://github.com/scorton/trustack)
 - [Policy syntax](../trust.md)
 - [Integration and trust boundary](../truststack.md)
-- [Development tests](../agents.md)
+- [Development tests](../AGENTS.md)
 - [ScortonJS](https://github.com/scorton/scortonjs)

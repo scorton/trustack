@@ -23,9 +23,7 @@ mode=${1-validate}
 case $mode in
     validate)
         [ "$#" -le 1 ] || fail 'Unexpected validation arguments'
-        for file in trust.md truststack.md agents.md; do
-            [ -s "$root/$file" ] || fail "Missing or empty file: $file"
-        done ;;
+        ;;
     check)
         [ "$#" -ge 3 ] || fail 'Expected actor and action'
         shift

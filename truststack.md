@@ -28,3 +28,9 @@ For deployment, use fixed paths for the script and policy, restrict writes to tr
 Each invocation reads the policy locally. The evaluator checks the syntax and uniqueness of every rule before returning a decision. For an exact actor and action match, it lists missing facts in policy order. A successful decision applies only to that invocation.
 
 The CLI stores no session, decision log or credentials. If you need an audit trail, record the decision, policy version and resource revision in the calling application. Limit access to diagnostic output because it can reveal required evidence.
+
+## Composition
+
+Keep three concerns independent: a human-readable description and machine-readable policy; the deterministic local evaluator; and application adapters that verify facts and enforce decisions. Agent frameworks, ScortonJS, MCP adapters and hosted APIs may call the evaluator from a trusted process. They are not required dependencies. Do not rely on an LLM to decide whether a policy matches.
+
+AGENTS.md is development guidance only; neither Markdown file is interpreted as authorization. The runtime can operate with just trust.sh and a policy file.
