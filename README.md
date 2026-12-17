@@ -1,12 +1,16 @@
 # Trustack
 
-Trustack answers a local policy question. Given an actor, an action and a set of verified facts, does the policy allow the action?
+**Trust before action.**
 
-Run it from a checkout with POSIX sh and awk. No installation or network connection is required.
+Trustack is a lightweight, local policy evaluator for TrustOps Engineering. It answers a single question: may this actor perform this action given these verified facts?
 
-## Try a decision
+No package manager, LLM, database or network service is required. Just POSIX sh and awk.
+
+## Get started in 60 seconds
 
 ```sh
+git clone https://github.com/scorton/trustack.git
+cd trustack
 ./trust.sh
 # OK rules=0
 
@@ -17,9 +21,33 @@ Run it from a checkout with POSIX sh and awk. No installation or network connect
 # ALLOW
 ```
 
-The example uses a fictional report publisher. The default [trust.policy](trust.policy) grants no permissions. To try your own rules, save a copy of the demo and edit it, then run `./trust.sh -p my.policy validate`.
+## Three simple layers
 
-## Commands
+| Layer | File | Purpose |
+| --- | --- | --- |
+| Define | [trust.md](trust.md) / [trust.policy](trust.policy) | Describe the rules, then express them as machine-readable text. |
+| Evaluate | [trust.sh](trust.sh) | Check actor, action and evidence against a policy. |
+| Integrate | [truststack.md](truststack.md) | Verify identity and facts, enforce decisions and retain an audit trail in the caller. |
+
+```text
+Actor + Action + Verified Evidence
+              |
+        trust.policy
+              |
+           trust.sh
+              |
+          ALLOW / DENY
+              |
+     Caller enforces decision
+```
+
+The default policy grants nothing. A fictional policy can be as short as:
+
+```text
+publisher publish_report signed_in reviewed
+```
+
+## CLI
 
 ```text
 ./trust.sh [-p FILE] [validate]
@@ -27,18 +55,24 @@ The example uses a fictional report publisher. The default [trust.policy](trust.
 ./trust.sh --help
 ```
 
-With no command, Trustack validates the policy and checks that the three project guides are present and nonempty. The default policy lives beside the script. Relative paths after `-p` resolve from your working directory.
-
 | Exit | Meaning |
 | --- | --- |
 | 0 | Check allowed, validation passed or help displayed |
-| 1 | Check denied because a rule or evidence was missing |
-| 2 | Invalid request, invalid policy or file error |
+| 1 | Check denied |
+| 2 | Invalid policy, request or file error |
 
-Decisions go to stdout and errors go to stderr. Only proceed on a successful `check`. Treat every other status, including shell failures, as a stop.
+Only proceed on a successful check. All nonzero exit statuses must stop the action. Decisions go to stdout; errors go to stderr. Relative policy paths resolve from your working directory.
 
-**Trust boundary** — Callers supply all facts, including the actor. Anyone can type `reviewed`. The caller must independently verify that a review applies to the specific report before passing that label.
+## Learn and contribute
 
+- [TrustOps Engineering 101](tutorials/trustops-engineering-101.md) — a 30-minute hands-on introduction.
 - [Write a policy](trust.md)
-- [Integrate the CLI](truststack.md)
-- [Develop and test](agents.md)
+- [Integrate Trustack](truststack.md)
+- [Agent and contributor instructions](AGENTS.md)
+- Run tests: `./tests/run.sh`
+
+## Trust boundary
+
+The caller must authenticate the actor and verify evidence for the exact resource and revision. Anyone can type `reviewed`; Trustack does not verify that fact itself. It is not an authentication service, risk scorer, transaction executor or audit log.
+
+Trustack takes inspiration from [AGENTS.md](https://agents.md/) (predictable file conventions), [Hexamind](https://www.hexamind.ai/en/vision) (separate agent logic from shared infrastructure and models), and [Jamstack](https://jamstack.org/what-is-jamstack/) (decoupled, composable components). These are architectural inspirations, not dependencies or affiliations.

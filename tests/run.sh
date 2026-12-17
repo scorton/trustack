@@ -43,4 +43,12 @@ echo 'a * c' > policy
 expect 2 'Policy line 1: invalid identifier' -p policy validate
 printf ' # notes\r\n\na\tb c\r\n' > 'my policy'
 expect 0 ALLOW -p 'my policy' check a b c
+# The two-file runtime must validate and evaluate without documentation.
+mkdir standalone
+cp "$cli" standalone/trust.sh
+printf 'a b c\n' > standalone/trust.policy
+cli=$PWD/standalone/trust.sh
+expect 0 'OK rules=1' validate
+expect 0 ALLOW check a b c
+expect 1 'DENY missing c' check a b
 echo "$count tests passed"
